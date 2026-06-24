@@ -1,19 +1,29 @@
 <!-- Plugin Configuration File. Read more: https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html -->
 <idea-plugin>
     <id>com.github.felhag.intellijbranchwindowtitle</id>
-    <name>intellij-branch-window-title</name>
+    <name>Branch in Window Title</name>
     <vendor>felhag</vendor>
     <description><![CDATA[
-        <p><b>intellij-branch-window-title</b> is a repository that provides a pure template to make it easier to create a new plugin project.</p>
-        <p>The main goal of this template is to speed up the setup phase of plugin development for both new and experienced developers by preconfiguring the project scaffold and CI, linking to the proper documentation pages, and keeping everything organized.</p>
+        <p>Shows the current Git branch in the IDE window title. Because the branch becomes part of the
+        operating-system window title, it is also visible in the OS window switcher (Alt+Tab on Linux),
+        the taskbar, and your window manager - making it easy to tell several open projects apart by
+        branch. The title updates automatically whenever you check out, create, or rename a branch.</p>
+        <p>Configure it per project in <b>Settings | Appearance &amp; Behavior | Branch in Window Title</b>:
+        turn it on/off for the current project (IntelliJ can only enable/disable plugins IDE-wide) and
+        choose whether to surround the branch with brackets.</p>
     ]]></description>
 
     <depends>com.intellij.modules.platform</depends>
 
-    <resource-bundle>messages.MyBundle</resource-bundle>
+    <!-- The branch is only shown when the bundled Git plugin is available. -->
+    <depends optional="true" config-file="git-extension.xml">Git4Idea</depends>
 
     <extensions defaultExtensionNs="com.intellij">
-        <toolWindow factoryClass="com.github.felhag.intellijbranchwindowtitle.toolWindow.MyToolWindowFactory" id="MyToolWindow"/>
-        <postStartupActivity implementation="com.github.felhag.intellijbranchwindowtitle.startup.MyProjectActivity" />
+        <!-- Per-project settings page. The settings service itself is a light @Service and needs no
+             registration here. -->
+        <projectConfigurable parentId="appearance"
+                             instance="com.github.felhag.intellijbranchwindowtitle.settings.GitBranchTitleConfigurable"
+                             id="com.github.felhag.intellijbranchwindowtitle.settings"
+                             displayName="Branch in Window Title"/>
     </extensions>
 </idea-plugin>

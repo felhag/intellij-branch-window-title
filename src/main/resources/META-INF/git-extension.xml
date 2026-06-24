@@ -1,0 +1,12 @@
+<idea-plugin>
+    <extensions defaultExtensionNs="com.intellij">
+        <!-- Adds the current Git branch as a segment of the IDE window title. -->
+        <titleInfoProvider implementation="com.github.felhag.intellijbranchwindowtitle.GitBranchTitleInfoProvider"/>
+
+        <!-- Suppresses the project (repository) name from the title for Git projects, so only the
+             branch remains. -->
+        <applicationService serviceInterface="com.intellij.openapi.wm.impl.FrameTitleBuilder"
+                            serviceImplementation="com.github.felhag.intellijbranchwindowtitle.BranchFrameTitleBuilder"
+                            overrides="true"/>
+    </extensions>
+</idea-plugin>
