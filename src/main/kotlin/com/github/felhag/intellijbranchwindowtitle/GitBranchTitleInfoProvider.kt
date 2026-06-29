@@ -3,6 +3,7 @@ package com.github.felhag.intellijbranchwindowtitle
 import com.github.felhag.intellijbranchwindowtitle.settings.GitBranchTitleSettings
 import com.github.felhag.intellijbranchwindowtitle.settings.GitBranchTitleSettingsListener
 import com.intellij.openapi.Disposable
+import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.wm.impl.TitleInfoProvider
 import git4idea.repo.GitRepository
@@ -13,14 +14,13 @@ internal class GitBranchTitleInfoProvider : TitleInfoProvider {
     override val borderlessPrefix: String get() = " "
     override val borderlessSuffix: String get() = ""
 
-    override fun isActive(project: Project): Boolean = isGitProject(project)
+    override fun isActive(project: Project): Boolean = branchTitleEnabled(project)
 
     override fun getValue(project: Project): String {
-        val settings = GitBranchTitleSettings.getInstance(project)
-        if (!settings.enabled) return project.name
-
         val branch = currentGitBranch(project) ?: return project.name
-        return settings.format(branch)
+        val title = GitBranchTitleSettings.getInstance(project).format(branch)
+        val fileName = openFileName(project) ?: return title
+        return "$title - $fileName"
     }
 
     override fun addUpdateListener(project: Project, disp: Disposable, value: (provider: TitleInfoProvider) -> Unit) {
@@ -33,5 +33,12 @@ internal class GitBranchTitleInfoProvider : TitleInfoProvider {
             GitBranchTitleSettingsListener.TOPIC,
             GitBranchTitleSettingsListener { value(this) },
         )
+    }
+
+    /** The name of the file shown in the active editor, or `null` when no file is open. */
+    private fun openFileName(project: Project): String? {
+        val manager = FileEditorManager.getInstance(project) ?: return null
+        val file = manager.selectedEditor?.file ?: manager.selectedFiles.firstOrNull()
+        return file?.presentableName
     }
 }

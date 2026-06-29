@@ -1,5 +1,6 @@
 package com.github.felhag.intellijbranchwindowtitle
 
+import com.github.felhag.intellijbranchwindowtitle.settings.GitBranchTitleSettings
 import com.intellij.openapi.project.Project
 import git4idea.repo.GitRepositoryManager
 import java.io.File
@@ -32,3 +33,23 @@ internal fun isGitProject(project: Project): Boolean {
     val basePath = project.basePath ?: return false
     return File(basePath, ".git").exists()
 }
+
+/**
+ * Whether the plugin authors the window title for [project] - true only when it is enabled for a Git
+ * working copy. Decided synchronously (via [isGitProject]) so the project name can be dropped the
+ * instant the project opens, without flashing "project [branch]" while git4idea loads. When the
+ * plugin is disabled the project name is kept and the title-info provider stays inactive, so the
+ * title falls back to IntelliJ's default "project - file".
+ */
+internal fun branchTitleEnabled(project: Project): Boolean =
+    GitBranchTitleSettings.getInstance(project).enabled && isGitProject(project)
+
+/**
+ * Whether the branch becomes the leading part of the window title for [project], i.e. the plugin is
+ * enabled and a branch is known. When this holds, [GitBranchTitleInfoProvider] authors the whole
+ * post-project portion of the title (branch, then the open file) and [BranchFrameTitleBuilder]
+ * suppresses the platform's own file part - otherwise the file part, which the platform always
+ * places ahead of title-info providers, would push the branch to the end of the title.
+ */
+internal fun branchLeadsTitle(project: Project): Boolean =
+    GitBranchTitleSettings.getInstance(project).enabled && currentGitBranch(project) != null
