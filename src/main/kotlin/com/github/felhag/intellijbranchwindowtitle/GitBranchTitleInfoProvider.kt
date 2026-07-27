@@ -24,14 +24,18 @@ internal class GitBranchTitleInfoProvider : TitleInfoProvider {
     }
 
     override fun addUpdateListener(project: Project, disp: Disposable, value: (provider: TitleInfoProvider) -> Unit) {
+        val refresh = {
+            value(this)
+            TitleInfoProvider.fireConfigurationChanged()
+        }
         val connection = project.messageBus.connect(disp)
         connection.subscribe(
             GitRepository.GIT_REPO_CHANGE,
-            GitRepositoryChangeListener { value(this) },
+            GitRepositoryChangeListener { refresh() },
         )
         connection.subscribe(
             GitBranchTitleSettingsListener.TOPIC,
-            GitBranchTitleSettingsListener { value(this) },
+            GitBranchTitleSettingsListener { refresh() },
         )
     }
 
